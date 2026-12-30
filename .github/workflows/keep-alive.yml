@@ -77,3 +77,21 @@ jobs:
           fi
           python3 -c 'import json; assert json.load(open("/tmp/tu-keep-alive.json")) is True, "Database health check failed"'
           echo "Tomorrow Unauthorized database answered successfully."
+
+  keep_enabled:
+    # GitHub switches off scheduled workflows after 60 days with no commits.
+    # Re-enabling this workflow through the API on every run keeps it on.
+    name: Keep this workflow switched on
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Re-enable the keep-alive workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api --method PUT \
+            "repos/${{ github.repository }}/actions/workflows/keep-alive.yml/enable"
+          echo "Keep-alive workflow is enabled."
